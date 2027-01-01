@@ -1,0 +1,34 @@
+---
+import '@fontsource/shrikhand/latin-400.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '../estilos.css';
+import { sitio } from '../sitio';
+
+const titulo = `${sitio.nombre} | ${sitio.lugar}`;
+const descripcion = `Familia de caporales de ${sitio.lugar}. Avisos, actividades, recuerdos y cómo unirte para bailar a Santa Rosa.`;
+const imagen = new URL('/portada.jpg', Astro.site).href;
+---
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#1a0f45" />
+    <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <slot />
+  </body>
+</html>

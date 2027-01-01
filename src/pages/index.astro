@@ -1,0 +1,195 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { sitio, enlaceWhatsapp } from '../sitio';
+
+const avisos = (await getCollection('avisos')).sort((a, b) => +b.data.fecha - +a.data.fecha);
+const actividades = (await getCollection('actividades')).sort((a, b) => +a.data.fecha - +b.data.fecha);
+const recuerdos = await getCollection('recuerdos');
+const conTexto = (lista: any[]) => Promise.all(lista.map(async (e) => ({ ...e, Texto: (await render(e)).Content })));
+const listaAvisos = await conTexto(avisos);
+const listaActividades = await conTexto(actividades);
+
+const f = (fecha: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', ...o }).format(fecha);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const redes = Object.entries(sitio.redes).filter(([, url]) => url);
+const trajes = [['Rosa', '#e5185d'], ['Cobalto', '#2b4bf0'], ['Verde', '#0a9a5f'], ['Morado', '#7a28cc']];
+const pedir = { rifa: 'Pedir mi número', pollada: 'Pedir mi tarjeta', ensayo: 'Avisar que voy', otro: 'Preguntar' };
+---
+<Base>
+  <header class="barra">
+    <a class="marca" href="#inicio">{sitio.corto}</a>
+    <nav aria-label="Principal">
+      <a href="#avisos">Avisos</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#recuerdos">Recuerdos</a>
+      <a href="#historia">Historia</a>
+      <a class="destacado" href="#unete">Únete</a>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <section class="portada" id="inicio">
+      <canvas id="escena" role="img" aria-label="Tropa de caporales en 3D bailando de noche en la plaza de San Sebastián, con el templo iluminado al fondo"></canvas>
+      <div class="portada-texto">
+        <h1><span class="junto">{sitio.corto}</span> <small>Caporales Santa Rosa</small></h1>
+        <p>Somos una familia de {sitio.lugar}. Bailamos para Santa Rosa con fe, con fuerza y con cascabeles.</p>
+        <div class="acciones">
+          <a class="boton" href="#unete">Únete a la familia</a>
+          <a class="boton claro" href="#actividades">Ver actividades</a>
+        </div>
+        <p class="cuenta" id="cuenta" hidden></p>
+      </div>
+      <div class="controles" id="controles" hidden>
+        <fieldset>
+          <legend>Cambia el traje</legend>
+          {trajes.map(([nombre, color], i) => (
+            <label title={nombre}>
+              <input type="radio" name="traje" value={i} checked={i === 0} />
+              <span style={`--c:${color}`}></span>
+              <span class="oculto">{nombre}</span>
+            </label>
+          ))}
+        </fieldset>
+        <button type="button" id="sonido" aria-pressed="false" data-musica={sitio.musica}>Poner música</button>
+      </div>
+    </section>
+
+    <div class="cinta" aria-hidden="true"></div>
+
+    <section class="avisos" id="avisos">
+      <h2>Avisos</h2>
+      {listaAvisos.length === 0 && <p>Por ahora no hay avisos.</p>}
+      <ul>
+        {listaAvisos.map(({ data, Texto }) => (
+          <li class:list={{ importante: data.importante }}>
+            <time datetime={iso(data.fecha)}><b>{f(data.fecha, { day: 'numeric' })}</b>{f(data.fecha, { month: 'long' })}</time>
+            <div>
+              <h3>{data.titulo}</h3>
+              <Texto />
+              {data.ejemplo && <span class="ejemplo">Ejemplo</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="actividades" id="actividades">
+      <div class="cabeza">
+        <h2>Actividades</h2>
+        <p>Rifas, polladas y ensayos. Con cada tarjeta que compras ayudas a pagar la banda y los trajes.</p>
+      </div>
+      <div class="tarjetas" id="tarjetas">
+        {listaActividades.map(({ data, Texto }) => {
+          const enlace = enlaceWhatsapp(`Hola, quiero información de: ${data.titulo} (${f(data.fecha, { day: 'numeric', month: 'long' })})`);
+          return (
+            <article class={`tarjeta ${data.tipo}`} data-fecha={iso(data.fecha)}>
+              <div class="talon"><span>{data.precio}</span></div>
+              <div class="cuerpo">
+                <h3>{data.titulo}</h3>
+                <p class="cuando"><time datetime={iso(data.fecha)}>{f(data.fecha, { weekday: 'long', day: 'numeric', month: 'long' })}</time>. {data.hora}</p>
+                <p class="donde">Lugar: {data.lugar}</p>
+                <div class="detalle"><Texto /></div>
+                <div class="pie">
+                  {enlace
+                    ? <a class="boton" href={enlace} target="_blank" rel="noopener">{pedir[data.tipo as keyof typeof pedir]}</a>
+                    : <span class="boton apagado">WhatsApp pronto</span>}
+                  {data.ejemplo && <span class="ejemplo">Ejemplo</span>}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p class="vacio" id="sin-actividades" hidden>Por ahora no hay actividades programadas. Vuelve pronto.</p>
+      <details class="pasadas" id="pasadas" hidden>
+        <summary>Actividades que ya pasaron</summary>
+        <div class="tarjetas"></div>
+      </details>
+    </section>
+
+    <section class="recuerdos" id="recuerdos">
+      <h2>Recuerdos</h2>
+      <div class="ronda" id="ronda" role="group" aria-label="Fotos de la agrupación">
+        <div class="giro" style={`--n:${recuerdos.length}`}>
+          {recuerdos.map(({ data }, i) => (
+            <button type="button" class="foto" style={`--i:${i}`} aria-label={`Ampliar: ${data.titulo}`}
+              data-titulo={data.titulo} data-cuando={data.cuando ?? ''}>
+              <Image src={data.foto} alt={data.titulo} widths={[360, 720, 1200]} sizes="(max-width: 700px) 58vw, 320px" draggable="false" />
+              {data.ejemplo && <span class="ejemplo">Ejemplo</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="ronda-control">
+        <button type="button" id="foto-antes" aria-label="Foto anterior">←</button>
+        <p id="foto-titulo" aria-live="polite"></p>
+        <button type="button" id="foto-despues" aria-label="Foto siguiente">→</button>
+      </div>
+      <dialog id="visor" aria-label="Foto ampliada">
+        <img alt="" />
+        <p></p>
+        <button type="button" id="visor-cerrar">Cerrar</button>
+      </dialog>
+    </section>
+
+    <section class="historia" id="historia">
+      <h2>Nuestra historia</h2>
+      <ol>
+        {sitio.historia.map((h) => (
+          <li>
+            <h3>{h.titulo}</h3>
+            <p>{h.texto}</p>
+            {h.ejemplo && <span class="ejemplo">Por completar</span>}
+          </li>
+        ))}
+      </ol>
+      <aside>
+        <h3>¿De dónde viene el caporal?</h3>
+        <p>La danza nació en La Paz, Bolivia, en 1969. La creó la familia Estrada Pacheco, inspirada en la saya afroboliviana y en su personaje del caporal, el capataz con botas y látigo.</p>
+        <p>Por eso muchos le dicen «saya», aunque son dos danzas distintas. Hoy se baila en todo el sur andino, y nosotros la bailamos para Santa Rosa.</p>
+      </aside>
+    </section>
+
+    <section class="unete" id="unete">
+      <div>
+        <h2>Aquí hay un lugar para ti</h2>
+        <p>No necesitas experiencia ni traje propio para empezar. Trae ganas, nosotros te enseñamos el paso.</p>
+        <p>{sitio.ensayos}</p>
+      </div>
+      <form id="formulario" data-whatsapp={sitio.whatsapp}>
+        <label>Tu nombre <input name="nombre" autocomplete="given-name" required maxlength="60" /></label>
+        <label>Quiero bailar en
+          <select name="bloque">
+            <option>Bloque de varones</option>
+            <option>Bloque de mujeres</option>
+            <option>Todavía no sé</option>
+          </select>
+        </label>
+        <label>¿Ya bailaste antes?
+          <select name="experiencia">
+            <option>Es mi primera vez</option>
+            <option>Sí, caporales</option>
+            <option>Sí, otra danza</option>
+          </select>
+        </label>
+        <button class="boton" type="submit" disabled={!sitio.whatsapp}>Escribir por WhatsApp</button>
+        <p class="nota">{sitio.whatsapp
+          ? 'Se abrirá WhatsApp con tu mensaje listo para enviar.'
+          : 'Muy pronto podrás escribirnos desde aquí.'}</p>
+      </form>
+    </section>
+  </main>
+
+  <div class="cinta" aria-hidden="true"></div>
+  <footer>
+    <p class="marca">{sitio.oficial}</p>
+    <p>{sitio.lugar}</p>
+    {redes.length > 0 && <p class="redes">{redes.map(([n, url]) => <a href={url} target="_blank" rel="noopener">{n}</a>)}</p>}
+  </footer>
+
+  <script>
+    import '../scripts/pagina.js';
+  </script>
+</Base>

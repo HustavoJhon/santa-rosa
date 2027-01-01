@@ -1,0 +1,42 @@
+# Cada foto va en la carpeta «fotos». Copia un bloque, cambia el nombre y listo.
+# Borra «ejemplo: true» cuando sea una foto de verdad.
+
+- id: foto-1
+  foto: ./fotos/ejemplo-1.jpg
+  titulo: La entrada a la plaza
+  ejemplo: true
+
+- id: foto-2
+  foto: ./fotos/ejemplo-2.jpg
+  titulo: Nuestro bloque de mujeres
+  ejemplo: true
+
+- id: foto-3
+  foto: ./fotos/ejemplo-3.jpg
+  titulo: Cascabeles en alto
+  ejemplo: true
+
+- id: foto-4
+  foto: ./fotos/ejemplo-4.jpg
+  titulo: Con el templo de fondo
+  ejemplo: true
+
+- id: foto-5
+  foto: ./fotos/ejemplo-5.jpg
+  titulo: El traje verde
+  ejemplo: true
+
+- id: foto-6
+  foto: ./fotos/ejemplo-6.jpg
+  titulo: La pareja guía
+  ejemplo: true
+
+- id: foto-7
+  foto: ./fotos/ejemplo-7.jpg
+  titulo: Brazos arriba
+  ejemplo: true
+
+- id: foto-8
+  foto: ./fotos/ejemplo-8.jpg
+  titulo: Toda la familia
+  ejemplo: true
